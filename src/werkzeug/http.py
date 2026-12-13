@@ -1433,12 +1433,16 @@ def dump_cookie(
         default, 4093, should be safely `supported by most browsers
         <cookie_>`_. Set to 0 to disable this check.
     :param samesite: Controls whether the browser sends the cookie for
-        cross-site requests.
+        cross-site requests. ``"None"`` also sets ``secure`` to ``True``,
+        as browsers reject ``SameSite=None`` cookies without ``Secure``.
     :param partitioned: The cookie will only be available to the site the
         browser was visiting, regardless of the host that set it. This
         also sets ``secure`` to ``True``
 
     .. _`cookie`: http://browsercookielimits.squawky.net/
+
+    .. versionchanged:: 3.2
+        ``samesite="None"`` sets ``secure`` to ``True``.
 
     .. versionchanged:: 3.1
         The ``partitioned`` parameter was added.
@@ -1486,6 +1490,12 @@ def dump_cookie(
             raise ValueError("SameSite must be 'Strict', 'Lax', or 'None'.")
 
     if partitioned:
+        secure = True
+
+    if samesite == "None":
+        # Browsers reject SameSite=None cookies without Secure, and
+        # accepting them would silently weaken the cross-site cookie
+        # the developer asked for. Force Secure, as partitioned does.
         secure = True
 
     # Quote value if it contains characters not allowed by RFC 6265. Slash-escape with
