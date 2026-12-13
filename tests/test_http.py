@@ -485,7 +485,7 @@ class TestHTTPUtility:
         (
             ("strict", "foo=bar; SameSite=Strict"),
             ("lax", "foo=bar; SameSite=Lax"),
-            ("none", "foo=bar; SameSite=None"),
+            ("none", "foo=bar; Secure; SameSite=None"),
             (None, "foo=bar"),
         ),
     )
@@ -500,6 +500,10 @@ class TestHTTPUtility:
     def test_cookie_partitioned(self):
         value = http.dump_cookie("foo", "bar", partitioned=True, secure=True)
         assert value == "foo=bar; Secure; Path=/; Partitioned"
+
+    def test_cookie_samesite_none_sets_secure(self):
+        value = http.dump_cookie("foo", "bar", samesite="None", secure=False)
+        assert value == "foo=bar; Secure; Path=/; SameSite=None"
 
     def test_cookie_partitioned_sets_secure(self):
         value = http.dump_cookie("foo", "bar", partitioned=True, secure=False)
